@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "BeatStats Set Builder",
+  "version": "1.0.0",
+  "description": "Generate harmonic DJ sets from BeatStats — Camelot mixing, BPM flow, Spotify export.",
+
+  "permissions": ["storage", "identity", "activeTab", "scripting", "tabs"],
+  "host_permissions": [
+    "https://www.beatstats.com/*",
+    "https://api.spotify.com/*",
+    "https://accounts.spotify.com/*",
+    "https://p.scdn.co/*",
+    "https://www.beatport.com/*",
+    "https://api.beatport.com/*",
+    "https://www.deezer.com/*",
+    "https://api.deezer.com/*",
+    "https://songbpm.com/*"
+  ],
+
+  "icons": {
+    "16":  "icons/icon16.png",
+    "48":  "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "BeatStats Set Builder",
+    "default_icon": {
+      "16":  "icons/icon16.png",
+      "48":  "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["https://www.beatstats.com/*"],
+      "js": ["content_script.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.beatport.com/*"],
+      "js": ["beatport_content.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.deezer.com/*"],
+      "js": ["deezer_content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+
+  "options_page": "options.html",
+
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

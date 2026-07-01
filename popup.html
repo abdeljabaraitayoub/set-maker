@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>BeatStats Set Builder</title>
+  <link rel="stylesheet" href="popup.css"/>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">🎛 BeatStats Set Builder</div>
+    <div class="header-actions">
+      <span id="spotify-dot" class="dot off" title="Spotify"></span>
+      <button id="btn-spotify" class="btn-ghost">Connect Spotify</button>
+      <span id="deezer-dot" class="dot off" title="Deezer" style="margin-left:6px"></span>
+      <button id="btn-deezer" class="btn-ghost">Connect Deezer</button>
+      <button id="btn-options" class="btn-ghost icon" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <!-- Step 1: Fetch Tracks -->
+  <section class="card" id="sec-fetch">
+    <div class="card-title">1 · Fetch Tracks</div>
+
+    <div class="source-tabs">
+      <div class="source-block">
+        <div class="source-label"><span class="src-badge bs">BS</span> BeatStats</div>
+        <p class="hint">Navigate to <strong>beatstats.com/tracks/home/list?genre=…</strong> and click below.</p>
+        <button id="btn-fetch" class="btn-primary full">Scrape BeatStats Page</button>
+      </div>
+      <div class="source-divider">or</div>
+      <div class="source-block">
+        <div class="source-label"><span class="src-badge bp">BP</span> Beatport <span class="gem-hint">— find hidden gems 💎</span></div>
+        <p class="hint">Navigate to <strong>beatport.com/genre/…/top-100</strong>, <strong>/new-releases</strong>, or <strong>/genre/{id}/tracks</strong>.</p>        <div class="bp-pages-row">
+          <label class="bp-pages-label">Pages to scrape
+            <span class="hint-inline">(~100 tracks/page &mdash; use /genre/{id}/tracks for 1000+)</span>
+          </label>
+          <div class="bp-pages-btns">
+            <button class="pages-preset" data-pages="1">1</button>
+            <button class="pages-preset" data-pages="2">2</button>
+            <button class="pages-preset" data-pages="3">3</button>
+            <button class="pages-preset" data-pages="5">5</button>
+            <button class="pages-preset" data-pages="10">10</button>
+            <input type="number" id="cfg-bp-pages" value="1" min="1" max="20" style="width:50px"/>
+          </div>
+        </div>
+        <p id="bp-page-hint" class="hint bp-page-hint"></p>
+        <button id="btn-fetch-beatport" class="btn-primary full bp-btn">Scrape Beatport Page</button>
+      </div>
+      <div class="source-divider">or</div>
+      <div class="source-block">
+        <div class="source-label"><span class="src-badge sp">SP</span> Spotify Playlist</div>
+        <p class="hint">Paste a Spotify playlist URL or ID. Tracks are fetched via the Spotify API and enriched with BPM + key from Beatport.</p>
+        <input type="text" id="cfg-spotify-playlist-url" placeholder="https://open.spotify.com/playlist/…  or  playlist ID" style="margin-bottom:8px"/>
+        <button id="btn-fetch-spotify-playlist" class="btn-primary full sp-btn">Import Spotify Playlist</button>
+      </div>
+    </div>
+
+    <div id="fetch-msg" class="msg"></div>
+
+    <details id="manual-paste-details">
+      <summary class="hint paste-toggle">Can't scrape? Paste JSON manually ▾</summary>
+      <div class="paste-box">
+        <p class="hint">In DevTools → Network tab, find the tracks API response, copy it, and paste here.</p>
+        <textarea id="paste-input" rows="5" placeholder='[{"title":"Track Name","artist":"Artist","bpm":128,"key":"8A"}, …]'></textarea>
+        <button id="btn-paste" class="btn-sm full">Load Pasted Data</button>
+        <div id="paste-msg" class="msg"></div>
+      </div>
+    </details>
+
+    <!-- Discover from a Song via Deezer Radio -->
+    <details id="discover-details" style="margin-top:10px">
+      <summary class="hint paste-toggle">📡 Discover from a song (Deezer radio) ▾</summary>
+      <div class="paste-box">
+        <p class="hint">Enter a song name or Deezer track URL. The extension will hop through Deezer’s radio stations to find similar tracks and add them to your pool.</p>
+        <input type="text" id="discover-seed" placeholder="Song name  or  deezer.com/track/…  spotify.com/track/…  beatport.com/track/…" style="margin-bottom:8px"/>
+        <div class="row2" style="margin-bottom:8px">
+          <label>Exploration depth
+            <select id="discover-depth">
+              <option value="1">1 hop — ~25 tracks (fast)</option>
+              <option value="2" selected>2 hops — ~100 tracks (thorough)</option>
+            </select>
+          </label>
+          <label>Max tracks to add
+            <input type="number" id="discover-max" value="80" min="10" max="300"/>
+          </label>
+        </div>
+        <button id="btn-discover" class="btn-primary full discover-btn">📡 Discover Tracks</button>
+        <div id="discover-msg" class="msg"></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- Step 2: Set Config (hidden until tracks loaded) -->
+  <section class="card hidden" id="sec-config">
+    <div class="card-title">2 · Set Configuration</div>
+
+    <label>Generation Preset
+      <select id="cfg-preset">
+        <option value="classic">Classic DJ Arc — low energy open → build → peak → soft outro</option>
+        <option value="melodic">Melodic Journey — melodic throughout, soft peak &amp; outro</option>
+        <option value="peak-hour">Peak Hour — already hot opener, maximum peak energy</option>
+        <option value="underground">Underground — harmonic-first, avoids chart hits</option>
+        <option value="festival">Festival / Mainstage — fast build, huge peak, hot outro</option>
+      </select>
+    </label>
+
+    <div class="row3">
+      <label>Tracks
+        <input type="number" id="cfg-length" value="20" min="5" max="100"/>
+      </label>
+      <label>BPM Min
+        <input type="number" id="cfg-bpm-min" placeholder="auto"/>
+      </label>
+      <label>BPM Max
+        <input type="number" id="cfg-bpm-max" placeholder="auto"/>
+      </label>
+    </div>
+
+    <div class="row2">
+      <label>Start Key
+        <select id="cfg-start-key">
+          <option value="">Auto</option>
+          <option>1A</option><option>1B</option><option>2A</option><option>2B</option>
+          <option>3A</option><option>3B</option><option>4A</option><option>4B</option>
+          <option>5A</option><option>5B</option><option>6A</option><option>6B</option>
+          <option>7A</option><option>7B</option><option>8A</option><option>8B</option>
+          <option>9A</option><option>9B</option><option>10A</option><option>10B</option>
+          <option>11A</option><option>11B</option><option>12A</option><option>12B</option>
+        </select>
+      </label>
+      <label>Start BPM
+        <input type="number" id="cfg-start-bpm" placeholder="auto"/>
+      </label>
+    </div>
+
+    <label class="check-row">
+      <input type="checkbox" id="cfg-harmonic-only"/>
+      Strict harmonic mixing only
+    </label>
+    <label class="check-row">
+      <input type="checkbox" id="cfg-hit-in-peak" checked/>
+      Push chart hits (top 25%) into Peak phase
+    </label>
+
+    <label>Max BPM jump between tracks
+      <input type="number" id="cfg-max-bpm-jump" value="6" min="1" max="30" style="width:80px"/>
+    </label>
+
+    <button id="btn-generate" class="btn-primary full">Generate Set</button>
+  </section>
+
+  <!-- Track Pool -->
+  <section class="card hidden" id="sec-pool">
+    <div class="card-title-row">
+      <span class="card-title">Track Pool — <span id="pool-count">0</span> tracks</span>
+      <div style="display:flex;gap:4px">
+        <button id="btn-gems" class="btn-sm gem-btn" title="Select only high gem-score Beatport tracks">💎 Gems</button>
+        <button id="btn-enrich" class="btn-sm">&#9889; Enrich with Spotify</button>
+      </div>
+    </div>
+    <div class="pool-filters">
+      <label class="pool-filter-label">Release date range
+        <div class="pool-filter-dates">
+          <input type="date" id="cfg-date-from" title="From release date"/>
+          <span class="muted-note">→</span>
+          <input type="date" id="cfg-date-to"   title="To release date"/>
+          <button id="btn-date-filter" class="btn-sm">Filter</button>
+          <button id="btn-date-clear"  class="btn-sm muted-btn">✕ Clear</button>
+          <span id="date-filter-count" class="hint-inline"></span>
+        </div>
+      </label>
+      <label class="pool-filter-label" style="margin-top:6px">Sort pool by
+        <select id="cfg-pool-sort" style="margin-left:6px;font-size:12px">
+          <option value="original">Original order</option>
+          <option value="rank-asc">Popularity (most popular first)</option>
+          <option value="rank-desc">Popularity (least popular / underground first)</option>
+          <option value="gem-desc">Gem score ⬇ (hidden gems first)</option>
+          <option value="spotify-desc">Spotify popularity ⬇</option>
+          <option value="date-desc">Release date (newest first)</option>
+          <option value="date-asc">Release date (oldest first)</option>
+          <option value="bpm-asc">BPM low → high</option>
+          <option value="bpm-desc">BPM high → low</option>
+        </select>
+      </label>
+    </div>
+    <div id="enrich-msg" class="msg"></div>
+    <label class="option-row" title="Searches for Extended Mix version first on Spotify">
+      <input type="checkbox" id="cfg-prefer-extended" checked>
+      Prefer Extended Mix on Spotify
+    </label>
+    <div class="table-wrap" id="pool-wrap">
+      <table id="pool-table">
+        <thead><tr><th>#</th><th>Title</th><th>Artist</th><th>BPM</th><th>Key</th><th>⚡</th><th>💃</th><th>💎</th><th>✓</th><th>📡</th></tr></thead>
+        <tbody id="pool-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Generated Set -->
+  <section class="card hidden" id="sec-set">
+    <div class="card-title-row">
+      <span class="card-title">Generated Set — <span id="set-count">0</span> tracks</span>
+      <div class="export-row">
+        <button class="btn-sm" id="btn-csv">CSV</button>
+        <button class="btn-sm" id="btn-json">JSON</button>
+        <button class="btn-sm" id="btn-m3u" title="Export M3U for Rekordbox">M3U</button>
+        <button class="btn-sm" id="btn-debug-dump" title="Download set + full track pool as JSON for debugging">🐛 Debug</button>
+      </div>
+    </div>
+
+    <div class="table-wrap" id="set-wrap">
+      <table id="set-table">
+        <thead><tr><th>#</th><th>Phase</th><th>Title</th><th>Artist</th><th>BPM</th><th>Key</th><th>⚡</th><th>💃</th><th>~</th><th>🛒</th></tr></thead>
+        <tbody id="set-body"></tbody>
+      </table>
+    </div>
+
+    <div class="row2 playlist-row">
+      <label>Prefix <span class="muted-note">(groups sets in Spotify)</span>
+        <input type="text" id="cfg-playlist-prefix" value="BeatStats Scraped Generated Sets"/>
+      </label>
+      <label>Set name
+        <input type="text" id="cfg-playlist-name" value="Set 1"/>
+      </label>
+    </div>
+    <p class="hint prefix-hint">→ Will be saved as: <em id="playlist-name-preview">BeatStats Scraped Generated Sets — Set 1</em></p>
+    <button id="btn-spotify-export" class="btn-spotify full">▶ Export to Spotify</button>
+    <button id="btn-deezer-export" class="btn-deezer full" style="margin-top:6px">▶ Export to Deezer</button>
+    <div id="export-msg" class="msg"></div>
+  </section>
+
+</div>
+
+<script type="module" src="popup.js"></script>
+</body>
+</html>

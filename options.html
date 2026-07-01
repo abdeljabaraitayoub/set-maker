@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>BeatStats Set Builder — Options</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font: 14px/1.6 'Segoe UI', system-ui, sans-serif;
+      background: #0e0f14; color: #e2e8f0;
+      display: flex; justify-content: center; padding: 40px 16px;
+    }
+    .card {
+      background: #1b1d26; border: 1px solid #2a2d3a;
+      border-radius: 10px; padding: 28px; width: 100%; max-width: 460px;
+    }
+    h1 { font-size: 18px; color: #a855f7; margin-bottom: 6px; }
+    p  { font-size: 12px; color: #64748b; margin-bottom: 20px; }
+    a  { color: #a855f7; }
+    label { display: flex; flex-direction: column; gap: 5px;
+            font-size: 11px; font-weight: 700; color: #64748b;
+            text-transform: uppercase; letter-spacing: .5px; margin-bottom: 14px; }
+    input {
+      background: #0e0f14; border: 1px solid #2a2d3a; color: #e2e8f0;
+      padding: 8px 10px; border-radius: 6px; font-size: 13px; outline: none;
+      transition: border-color .15s;
+    }
+    input:focus { border-color: #7c3aed; }
+    button {
+      width: 100%; padding: 10px; background: #7c3aed; color: #fff;
+      border: none; border-radius: 6px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: filter .15s;
+    }
+    button:hover { filter: brightness(1.15); }
+    .msg { margin-top: 12px; padding: 8px 12px; border-radius: 6px; font-size: 12px; display: none; }
+    .ok  { background: rgba(34,197,94,.12); color: #22c55e; display: block; }
+    .hint-box {
+      background: rgba(124,58,237,.08); border: 1px solid rgba(124,58,237,.2);
+      border-radius: 6px; padding: 12px; font-size: 12px; color: #94a3b8;
+      margin-bottom: 20px;
+    }
+    .hint-box ol { padding-left: 18px; margin-top: 6px; }
+    .hint-box li { margin-bottom: 4px; }
+    code { background: rgba(255,255,255,.07); padding: 1px 5px; border-radius: 3px; font-size: 11px; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>🎛 BeatStats Set Builder</h1>
+  <p>Configure your Spotify credentials to enable playlist export.</p>
+
+  <div class="hint-box">
+    <strong>How to get your Spotify Client ID:</strong>
+    <ol>
+      <li>Go to <a href="https://developer.spotify.com/dashboard" target="_blank">developer.spotify.com/dashboard</a></li>
+      <li>Create an app — any name works</li>
+      <li>Add <code id="redirect-uri-display">loading…</code> as a Redirect URI</li>
+      <li>Copy the <strong>Client ID</strong> and paste it below</li>
+    </ol>
+  </div>
+
+  <hr style="border-color:#2a2d3a;margin:20px 0"/>
+
+  <div class="hint-box">
+    <strong>Deezer Export</strong>
+    <p style="margin-top:6px;margin-bottom:0">No app registration needed. Just log in to
+    <a href="https://www.deezer.com" target="_blank">deezer.com</a> in your browser,
+    then click <strong>Open Deezer</strong> in the extension popup.</p>
+  </div>
+
+  <label>Spotify Client ID
+    <input type="text" id="client-id" placeholder="e.g. 4b9f3a2c1d…"/>
+  </label>
+
+  <button id="btn-save">Save</button>
+  <div id="save-msg" class="msg">Saved!</div>
+
+</div>
+
+<script type="module" src="options.js"></script>
+</body>
+</html>
